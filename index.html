@@ -1,0 +1,517 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>외부활동 출석확인</title>
+<meta name="description" content="외부 활동 때 담임교사가 쓰는 출석확인 앱. 명단은 내 휴대폰에만 저장됩니다.">
+<meta name="theme-color" content="#0b5f47">
+<meta name="robots" content="noindex">
+<script>
+if(/iPhone|iPad/.test(navigator.userAgent)&&location.hash.startsWith('#m='))document.write('<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="출석확인">');
+else document.write('<link rel="manifest" href="manifest.webmanifest">');
+</script>
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<style>
+:root{
+  color-scheme:light;
+  --ground:#f3f6f4; --card:#fff; --ink:#15201b; --sub:#56645d; --line:#d9e0dc;
+  --green:#0b5f47; --green-soft:#e1f0ea; --red:#a92f25; --red-soft:#fae7e4; --amber:#7d5200; --amber-soft:#fcf0d6;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.wrap{max-width:640px;margin:0 auto}
+header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
+.top{display:flex;align-items:center;gap:10px}
+.top>div{flex:1;min-width:0}
+.cls{font-size:14px;opacity:.9}
+h1{font-size:20px;line-height:1.3;margin:0}
+header button{background:#fff;color:var(--green);border:0;border-radius:10px;min-height:44px;padding:0 14px;font-weight:700;white-space:nowrap}
+.counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.counts div{background:rgba(255,255,255,.14);border-radius:10px;padding:6px 10px;display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
+.counts b{font-size:22px;font-variant-numeric:tabular-nums}
+main{padding:12px 12px calc(150px + env(safe-area-inset-bottom))}
+h2{font-size:16px;margin:18px 4px 8px;display:flex;gap:8px;align-items:center}
+h2 span{background:#dfe6e2;border-radius:20px;padding:1px 10px;font-size:14px;font-variant-numeric:tabular-nums}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.row{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 0;border-top:1px solid var(--line);min-height:64px}
+.row:first-child{border-top:0}
+.who{flex:1;min-width:0;text-align:left;background:none;border:0;padding:6px 0 6px 14px;min-height:48px}
+.who b{display:block;font-size:18px;line-height:1.3}
+.who span{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.b{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:48px;padding:0 14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);white-space:nowrap}
+.b.p{background:var(--green);border-color:var(--green);color:#fff}
+.b.a{color:var(--red);border-color:#dfb3ad}
+.b.icon{padding:0;width:48px;flex:none}
+.b.block{width:100%}
+.b svg{width:22px;height:22px;fill:currentColor}
+.tag{font-size:14px;font-weight:700;border-radius:8px;padding:3px 10px;white-space:nowrap}
+.tag.P{background:var(--green-soft);color:var(--green)} .tag.A{background:var(--red-soft);color:var(--red)} .tag.N{background:var(--amber-soft);color:var(--amber)}
+.note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
+.note p{margin:0 0 10px}.note p:last-child{margin:0}
+.done{background:var(--green-soft);border-color:#b7d8cb;color:var(--green);font-weight:700}
+.warn{background:var(--amber-soft);border-color:#ecd08f;color:#5d3d00}
+.stack{display:grid;gap:8px}.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.sess{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px}
+.sess:first-child{border-top:0}
+.sess .t{display:flex;justify-content:space-between;gap:8px}
+.sess small{color:var(--sub);font-size:14px;display:block}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
+nav button{background:none;border:0;border-top:3px solid transparent;min-height:56px;font-weight:700;color:var(--sub)}
+nav button[aria-current=page]{color:var(--green);border-top-color:var(--green)}
+#toast{position:fixed;left:12px;right:12px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:7;max-width:616px;margin:0 auto;background:#15201b;color:#fff;border-radius:12px;padding:8px 8px 8px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}
+#toast button{background:none;border:0;color:#9fe3c8;font-weight:700;min-height:44px;padding:0 12px;white-space:nowrap}
+dialog{border:0;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:640px;margin:auto auto 0;max-height:90dvh;overflow:auto;color:var(--ink)}
+dialog::backdrop{background:rgba(10,20,15,.5)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
+.dh h3{margin:0;font-size:20px}
+label{display:block;font-size:14px;font-weight:700;margin-bottom:10px}
+input,textarea{display:block;width:100%;border:1px solid #aab7b0;border-radius:10px;padding:11px 12px;margin-top:4px;background:#fff;font-weight:400;font-size:16px}
+textarea{min-height:130px}
+input[type=file]{padding:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.err{color:var(--red);font-weight:700}
+ol{padding-left:22px;margin:0}li{margin-bottom:6px}
+.muted{color:var(--sub);font-size:14px}
+.scroll{overflow-x:auto;margin-bottom:12px}
+table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+@media (prefers-reduced-motion:no-preference){dialog[open]{animation:up .16s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.5}}}
+</style>
+</head>
+<body>
+<header><div class="wrap" id="head"></div></header>
+<main class="wrap" id="main"></main>
+<div id="toast" role="status" hidden></div>
+<nav aria-label="화면 이동"><div class="wrap">
+  <button data-tab="check">출석확인</button><button data-tab="log">출석현황</button><button data-tab="set">명단·설정</button>
+</div></nav>
+<dialog id="dlg" aria-labelledby="dlgTitle"></dialog>
+<script>
+'use strict';
+/* ───────── 도우미 ───────── */
+const $=s=>document.querySelector(s);
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const [k,v] of Object.entries(attrs||{})){
+    if(v==null||v===false)continue;
+    if(k.startsWith('on'))e.addEventListener(k.slice(2),v);
+    else if(k==='value')e.value=v;
+    else e.setAttribute(k,v===true?'':v);
+  }
+  for(const c of kids.flat()) if(c!=null&&c!==false) e.append(c);
+  return e;
+}
+function svg(d){const s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('aria-hidden','true');const p=document.createElementNS(s.namespaceURI,'path');p.setAttribute('d',d);s.append(p);return s}
+const PHONE='M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.24 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1.02z';
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const two=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return two(d.getHours())+':'+two(d.getMinutes())};
+const ymd=t=>{const d=new Date(t);return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate())};
+const dayText=t=>new Date(t).toLocaleDateString('ko-KR',{year:'numeric',month:'long',day:'numeric',weekday:'short'});
+const LABEL={P:'출석',A:'결석',N:'미확인'};
+
+/* ───────── 저장 ───────── */
+const KEY='field-attendance-v1';
+const blank=()=>({v:1,className:'',students:[],sessions:[],cur:null});
+function valid(d){return d&&d.v===1&&Array.isArray(d.students)&&Array.isArray(d.sessions)&&
+  d.students.every(s=>s&&s.id&&typeof s.name==='string')&&d.sessions.every(s=>s&&s.id&&Array.isArray(s.ids)&&s.marks&&typeof s.marks==='object')}
+let S=blank(),tab='check';
+try{const d=JSON.parse(localStorage.getItem(KEY));if(valid(d))S=d}catch(e){}
+function save(){
+  try{localStorage.setItem(KEY,JSON.stringify(S));return true}
+  catch(e){alert('휴대폰에 저장하지 못했습니다. 비공개(시크릿) 창이 아닌 일반 창에서 열어 주세요.');return false}
+}
+const active=()=>S.students.filter(s=>!s.gone);
+const cur=()=>S.sessions.find(s=>s.id===S.cur);
+const byId=id=>S.students.find(s=>s.id===id);
+const sortSt=a=>a.sort((x,y)=>String(x.no).localeCompare(String(y.no),'ko',{numeric:true})||x.name.localeCompare(y.name,'ko'));
+const members=ss=>sortSt(ss.ids.map(byId).filter(Boolean));
+const st=(ss,id)=>(ss.marks[id]||{}).s||'N';
+function count(ss){const c={P:0,A:0,N:0};members(ss).forEach(s=>c[st(ss,s.id)]++);return c}
+function newSession(name){
+  const ss={id:uid(),name:name||'출석확인',at:Date.now(),ids:active().map(s=>s.id),marks:{},memo:{}};
+  S.sessions.push(ss);S.cur=ss.id;save();return ss;
+}
+function purge(){const used=new Set(S.sessions.flatMap(s=>s.ids));S.students=S.students.filter(s=>!s.gone||used.has(s.id))}
+
+/* ───────── 알림·창 ───────── */
+let toastT;
+function toast(msg,undo){
+  const t=$('#toast');t.replaceChildren(h('span',{},msg));
+  if(undo)t.append(h('button',{onclick(){t.hidden=true;undo()}},'되돌리기'));
+  t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,undo?5000:3000);
+}
+function open(title,...body){
+  const d=$('#dlg');
+  d.replaceChildren(h('div',{class:'dh'},h('h3',{id:'dlgTitle'},title),h('button',{class:'b',onclick:shut},'닫기')),...body.filter(Boolean));
+  if(!d.open)d.showModal();d.scrollTop=0;
+}
+function shut(){$('#dlg').close()}
+$('#dlg').addEventListener('click',e=>{
+  if(e.target!==$('#dlg'))return;
+  const r=$('#dlg').getBoundingClientRect();
+  if(e.clientY<r.top||e.clientX<r.left||e.clientX>r.right)shut();
+});
+
+/* ───────── 화면 ───────── */
+function draw(){
+  document.querySelectorAll('nav button').forEach(b=>b.dataset.tab===tab?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  const ss=cur(),n=active().length,H=$('#head');
+  if(tab==='check'&&ss&&n){
+    const c=count(ss);
+    H.replaceChildren(h('div',{class:'top'},h('div',{},h('div',{class:'cls'},[S.className,ymd(ss.at),hm(ss.at)].filter(Boolean).join(' · ')),h('h1',{},ss.name)),
+      h('button',{onclick:askNew},'새로 시작')),
+      h('div',{class:'counts'},['N','P','A'].map(k=>h('div',{},LABEL[k],h('b',{},String(c[k]))))));
+  }else H.replaceChildren(h('div',{class:'cls'},S.className||'외부활동 출석확인'),h('h1',{},{check:'출석확인',log:'출석현황',set:'명단·설정'}[tab]));
+  $('#main').replaceChildren(...({check:drawCheck,log:drawLog,set:drawSet}[tab]()).filter(Boolean));
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$('#toast').hidden=true;draw();scrollTo(0,0)});
+
+/* ───────── 명단 링크 (주소의 # 뒤에 담겨 앱 서버로는 전송되지 않음) ───────── */
+const SEEN='field-attendance-link',isPC=()=>!matchMedia('(pointer:coarse)').matches;
+const isKakao=()=>/KAKAOTALK/i.test(navigator.userAgent),isIOS=()=>/iPhone|iPad/.test(navigator.userAgent);
+const standalone=()=>navigator.standalone===true||matchMedia('(display-mode:standalone)').matches;
+const pipe=(data,s)=>new Response(new Blob([data]).stream().pipeThrough(s)).arrayBuffer();
+async function makeLink(){
+  const data=JSON.stringify([S.className,sortSt(active()).map(s=>[s.no,s.name,s.phone,s.parent])]);
+  const b=new Uint8Array(await pipe(data,new CompressionStream('deflate-raw')));
+  return location.origin+location.pathname.replace(/index\.html$/,'')+'#m='+btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function readLink(code){
+  const b=Uint8Array.from(atob(code.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const [cls,rows]=JSON.parse(new TextDecoder().decode(await pipe(b,new DecompressionStream('deflate-raw'))));
+  const list=rows.slice(0,500).map(r=>({no:String(r[0]||'').slice(0,12),name:String(r[1]||'').slice(0,30),phone:tel(r[2]).slice(0,20),parent:tel(r[3]).slice(0,20)})).filter(s=>s.name);
+  if(!list.length)throw Error('empty');
+  return{cls:String(cls||'').slice(0,20),list};
+}
+async function sendLink(){
+  if(!/^http/.test(location.protocol)){open('휴대폰으로 보내기',h('p',{},'지금은 컴퓨터에 있는 파일로 앱을 열어 둔 상태라 링크를 만들 수 없습니다. 앱을 인터넷에 올린 뒤 그 주소로 열면 쓸 수 있습니다.'));return}
+  let link;try{link=await makeLink()}catch(e){alert('이 브라우저에서는 링크를 만들 수 없습니다. 크롬이나 엣지에서 열어 주세요.');return}
+  const box=h('textarea',{readonly:true,value:link,'aria-label':'명단 링크',style:'min-height:80px;margin-bottom:12px'});
+  open('휴대폰으로 보내기',h('p',{},`${S.className||'우리 반'} ${active().length}명의 명단이 담긴 링크입니다.`),
+    h('div',{class:'note warn'},'링크를 가진 사람은 누구나 학생 이름과 연락처를 볼 수 있습니다. 나에게만 보내고, 휴대폰에 넣은 뒤에는 대화방에서 지워 주세요.'),box,
+    h('button',{class:'b p block',async onclick(e){try{await navigator.clipboard.writeText(link)}catch(x){box.select();document.execCommand('copy')}e.target.textContent='복사했습니다'}},'링크 복사'),
+    h('ol',{style:'margin-top:14px'},h('li',{},'PC 카카오톡의 [나와의 채팅]에 붙여넣어 보냅니다.'),h('li',{},'휴대폰에서 그 링크를 누르고 [기본 브라우저로 열기]를 누릅니다.'),h('li',{},'[이 휴대폰에 넣기]를 누른 뒤 홈 화면에 추가합니다.')));
+}
+async function checkLink(){
+  if(!location.hash.startsWith('#m=')||isKakao())return;
+  const code=location.hash.slice(3);
+  if(localStorage.getItem(SEEN)===code)return;
+  let d;try{d=await readLink(code)}catch(e){open('명단 링크',h('p',{class:'err'},'링크가 잘렸거나 잘못되었습니다. 컴퓨터에서 링크를 다시 복사해 보내 주세요.'));return}
+  const first=isIOS()&&!standalone();
+  open('명단을 받았습니다',h('p',{},h('b',{},`${d.cls?d.cls+' ':''}${d.list.length}명`)),
+    h('p',{class:'muted'},d.list.slice(0,3).map(s=>s.name).join(', ')+(d.list.length>3?' 등':'')),
+    first?h('div',{class:'note warn'},'아이폰은 먼저 [닫기]를 누르고, 사파리 공유 버튼에서 [홈 화면에 추가]를 해 주세요. 새로 생긴 아이콘으로 열면 이 창이 다시 나옵니다. 그때 명단을 넣으면 됩니다.'):null,
+    h('button',{class:'b block'+(first?'':' p'),onclick(){
+      if(active().length&&!confirm('지금 명단을 받은 명단으로 바꿀까요? 지난 출석 기록은 남습니다.'))return;
+      S.className=d.cls;applyRoster(d.list);localStorage.setItem(SEEN,code);
+      if(!isIOS())history.replaceState(null,'',location.pathname);
+      if(!standalone()&&!isIOS()&&!isPC())open('명단을 넣었습니다',h('p',{},'다음부터 바로 열 수 있게 홈 화면에 추가해 주세요.'),h('p',{},'크롬 오른쪽 위 메뉴(⋮)에서 [홈 화면에 추가]를 누르면 됩니다.'));
+    }},'이 휴대폰에 넣기'));
+}
+addEventListener('hashchange',checkLink);
+
+function kakaoNote(){
+  if(!/KAKAOTALK/i.test(navigator.userAgent))return null;
+  return h('div',{class:'note warn'},h('p',{},location.hash.startsWith('#m=')?'명단 링크를 받았습니다. 아래 버튼을 누르면 크롬이나 사파리에서 열리고, 거기서 명단을 넣을 수 있습니다.':'카카오톡 안에서 열린 화면입니다. 여기에 넣은 명단은 나중에 안 보일 수 있으니 크롬이나 사파리에서 열어 주세요.'),
+    h('a',{class:'b block',href:'kakaotalk://web/openExternal?url='+encodeURIComponent(location.href)},'기본 브라우저로 열기'));
+}
+function drawCheck(){
+  if(!active().length)return[kakaoNote(),h('div',{class:'note'},
+    h('p',{},h('b',{},'먼저 우리 반 명단을 넣어 주세요.')),
+    h('p',{},'컴퓨터에서 명단을 넣고 휴대폰으로 보내는 것이 편합니다. 엑셀 표를 그대로 붙여넣을 수 있습니다.'),
+    h('p',{class:'muted'},'넣은 명단은 지금 쓰는 기기에만 저장됩니다.'),
+    h('div',{class:'stack'},h('button',{class:'b p block',onclick:askImport},'명단 넣기'),
+      h('a',{class:'b block',href:'명단양식.xlsx',download:'명단양식.xlsx'},'엑셀 명단 양식 받기'),
+      h('button',{class:'b block',onclick:sample},'예시 명단으로 연습하기'))),helpBox()];
+  const ss=cur();
+  if(!ss)return[h('div',{class:'note'},h('p',{},'진행 중인 출석확인이 없습니다.'),h('button',{class:'b p block',onclick:askNew},'출석확인 시작'))];
+  const m=members(ss),N=m.filter(s=>st(ss,s.id)==='N'),D=m.filter(s=>st(ss,s.id)!=='N');
+  const who=s=>h('button',{class:'who','aria-label':s.name+' 자세히 보기',onclick:()=>detail(ss,s)},h('b',{},s.name),h('span',{},[s.no,(ss.memo||{})[s.id]].filter(Boolean).join(' · ')));
+  return[kakaoNote(),isPC()?h('div',{class:'note'},h('p',{},'컴퓨터에 넣은 명단을 휴대폰으로 보낼 수 있습니다.'),h('button',{class:'b p block',onclick:sendLink},'휴대폰으로 보낼 링크 만들기')):null,
+    N.length?h('h2',{},'미확인',h('span',{},N.length+'명')):h('div',{class:'note done'},'모두 확인했습니다.'),
+    N.length?h('div',{class:'list'},N.map(s=>h('div',{class:'row'},who(s),
+      s.phone&&h('a',{class:'b icon',href:'tel:'+dial(s.phone),'aria-label':s.name+'에게 전화'},svg(PHONE)),
+      h('button',{class:'b a',onclick:()=>mark(ss,s,'A')},'결석'),h('button',{class:'b p',onclick:()=>mark(ss,s,'P')},'출석')))):null,
+    D.length?h('h2',{},'확인',h('span',{},D.length+'명')):null,
+    D.length?h('div',{class:'list'},D.map(s=>h('div',{class:'row'},who(s),h('span',{class:'tag '+st(ss,s.id)},LABEL[st(ss,s.id)]+' '+hm(ss.marks[s.id].t)),
+      h('button',{class:'b','aria-label':s.name+' 확인 취소',onclick:()=>mark(ss,s,null)},'취소')))):null,
+    h('div',{style:'margin-top:16px'},h('button',{class:'b block',onclick:()=>share(ss)},'결과 보내기'))];
+}
+let lock=0;
+function mark(ss,s,v,fromDetail){
+  // 줄이 위로 당겨지면서 다음 학생이 잘못 눌리는 것을 막음
+  if(!fromDetail&&Date.now()<lock)return;
+  lock=Date.now()+300;
+  const old=ss.marks[s.id];
+  if(v)ss.marks[s.id]={s:v,t:Date.now()};else delete ss.marks[s.id];
+  save();draw();
+  toast(s.name+' '+(v?LABEL[v]:'확인 취소'),()=>{if(old)ss.marks[s.id]=old;else delete ss.marks[s.id];save();draw()});
+}
+const dial=p=>String(p).replace(/[^\d+]/g,'');
+function detail(ss,s){
+  const line=(label,p)=>p?h('div',{class:'note'},h('p',{},label+' ',h('b',{},p)),h('div',{class:'two'},
+    h('a',{class:'b p',href:'tel:'+dial(p)},'전화'),h('a',{class:'b',href:'sms:'+dial(p)},'문자'))):null;
+  const memo=h('input',{value:(ss.memo||{})[s.id]||'',maxlength:60,placeholder:'예: 10분 늦음, 병원',onchange(){ss.memo=ss.memo||{};const v=memo.value.trim();if(v)ss.memo[s.id]=v;else delete ss.memo[s.id];save();draw()}});
+  const go=v=>()=>{shut();mark(ss,s,v,true)};
+  open((s.no?s.no+' ':'')+s.name,
+    h('p',{},h('span',{class:'tag '+st(ss,s.id)},LABEL[st(ss,s.id)])),
+    line('학생',s.phone),line('보호자',s.parent),
+    !s.phone&&!s.parent?h('p',{class:'muted'},'저장된 연락처가 없습니다. 아래 [학생 정보 고치기]에서 넣을 수 있습니다.'):null,
+    h('label',{},'메모',memo),
+    h('div',{class:'two'},h('button',{class:'b a',onclick:go('A')},'결석'),h('button',{class:'b p',onclick:go('P')},'출석')),
+    s.gone?null:h('button',{class:'b block',style:'margin-top:8px',onclick:()=>editStudent(s)},'학생 정보 고치기'));
+}
+function askNew(){
+  const inp=h('input',{maxlength:30,placeholder:'예: 경복궁 집합'});
+  const go=n=>{newSession(n);tab='check';shut();draw();scrollTo(0,0)};
+  open('새 출석확인',h('p',{},'모든 학생을 미확인으로 두고 새로 시작합니다. 지금까지의 기록은 출석현황에 남습니다.'),
+    h('div',{class:'chips'},['집합','이동 전','점심 후','귀가'].map(n=>h('button',{class:'b',onclick:()=>go(n)},n))),
+    h('form',{onsubmit(e){e.preventDefault();go(inp.value.trim())}},h('label',{},'직접 쓰기',inp),h('button',{class:'b p block'},'시작')));
+}
+
+/* ───────── 출석현황 ───────── */
+function drawLog(){
+  if(!S.sessions.length)return[h('div',{class:'note'},'아직 기록이 없습니다. 출석확인을 하면 날짜별로 여기에 쌓입니다.')];
+  const out=[],days={};
+  [...S.sessions].sort((a,b)=>b.at-a.at).forEach(s=>(days[ymd(s.at)]=days[ymd(s.at)]||[]).push(s));
+  for(const list of Object.values(days)){
+    out.push(h('h2',{},dayText(list[0].at)));
+    out.push(h('div',{class:'list'},list.map(ss=>{const c=count(ss),pick=k=>members(ss).filter(s=>st(ss,s.id)===k).map(s=>s.name).join(', ');
+      return h('button',{class:'sess',onclick:()=>logDetail(ss)},h('span',{class:'t'},h('b',{},ss.name),h('span',{},hm(ss.at))),
+        h('small',{},`출석 ${c.P} · 결석 ${c.A} · 미확인 ${c.N}`),c.A?h('small',{},'결석: '+pick('A')):null,c.N&&c.P+c.A?h('small',{},'미확인: '+pick('N')):null)})));
+  }
+  out.push(h('div',{style:'margin-top:16px'},h('button',{class:'b block',onclick:csv},'전체 기록 엑셀용 파일(CSV)로 받기')));
+  return out;
+}
+function logDetail(ss){
+  open(ss.name,h('p',{class:'muted'},dayText(ss.at)+' '+hm(ss.at)),
+    h('div',{class:'scroll'},h('table',{},h('tr',{},['학번','이름','상태','시각','메모'].map(x=>h('th',{},x))),
+      members(ss).map(s=>h('tr',{},h('td',{},s.no),h('td',{},s.name),h('td',{},h('span',{class:'tag '+st(ss,s.id)},LABEL[st(ss,s.id)])),h('td',{},ss.marks[s.id]?hm(ss.marks[s.id].t):''),h('td',{},(ss.memo||{})[s.id]||''))))),
+    h('div',{class:'stack'},h('button',{class:'b p block',onclick:()=>share(ss)},'결과 보내기'),
+      h('button',{class:'b block',onclick(){S.cur=ss.id;save();tab='check';shut();draw()}},'이 출석확인 이어서 하기'),
+      h('button',{class:'b a block',onclick(){if(!confirm(`'${ss.name}' 기록을 지울까요? 되돌릴 수 없습니다.`))return;S.sessions=S.sessions.filter(x=>x!==ss);if(S.cur===ss.id)S.cur=null;purge();save();shut();draw()}},'이 기록 지우기')));
+}
+function summary(ss){
+  const c=count(ss),names=k=>members(ss).filter(s=>st(ss,s.id)===k).map(s=>s.name+((ss.memo||{})[s.id]?`(${ss.memo[s.id]})`:'')).join(', ');
+  return[`[${S.className?S.className+' ':''}${ss.name}] ${ymd(ss.at)} ${hm(ss.at)}`,`전체 ${c.P+c.A+c.N}명 · 출석 ${c.P} · 결석 ${c.A} · 미확인 ${c.N}`,c.A&&'결석: '+names('A'),c.N&&'미확인: '+names('N')].filter(Boolean).join('\n');
+}
+async function share(ss){
+  const text=summary(ss);
+  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);shut();toast('결과를 복사했습니다. 메신저에 붙여넣으세요.')}
+  catch(e){open('결과',h('p',{},'아래 글을 길게 눌러 복사하세요.'),h('textarea',{readonly:true,value:text}))}
+}
+function download(name,text,type){
+  const u=URL.createObjectURL(new Blob([text],{type}));
+  const a=h('a',{href:u,download:name});document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),10000);
+}
+function csv(){
+  const q=v=>{v=String(v==null?'':v);if(/^[=+\-@]/.test(v))v="'"+v;return'"'+v.replace(/"/g,'""')+'"'};
+  const ses=[...S.sessions].sort((a,b)=>a.at-b.at),ids=new Set(ses.flatMap(s=>s.ids));
+  const rows=[['학번','이름',...ses.map(s=>`${ymd(s.at)} ${hm(s.at)} ${s.name}`)]];
+  sortSt(S.students.filter(s=>ids.has(s.id))).forEach(s=>rows.push([s.no,s.name,...ses.map(x=>x.ids.includes(s.id)?LABEL[st(x,s.id)]+((x.memo||{})[s.id]?` (${x.memo[s.id]})`:''):'')]));
+  download(`출석현황_${ymd(Date.now())}.csv`,'\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv;charset=utf-8');
+}
+
+/* ───────── 명단·설정 ───────── */
+function helpBox(){return h('div',{class:'note'},h('p',{},h('b',{},'사용 방법')),h('ol',{},
+  h('li',{},'컴퓨터에서 이 앱을 열고 [명단 넣기]로 명단을 넣습니다. 엑셀 파일을 고르거나 표를 복사해 붙여넣습니다.'),
+  h('li',{},'[휴대폰으로 보낼 링크 만들기]에서 링크를 복사해 PC 카카오톡으로 나에게 보냅니다.'),
+  h('li',{},'휴대폰에서 링크를 누르고 [기본 브라우저로 열기], [이 휴대폰에 넣기]를 차례로 누릅니다.'),
+  h('li',{},'크롬 메뉴(⋮)에서 [홈 화면에 추가]를 누릅니다. 아이폰은 사파리 공유 버튼에서 먼저 추가하고, 새 아이콘으로 열어 명단을 넣습니다.'),
+  h('li',{},'온 학생은 [출석], 안 오는 학생은 [결석]을 누릅니다. 미확인에 남은 학생이 아직 안 온 학생입니다.'),
+  h('li',{},'미확인 학생은 전화 버튼으로 바로 전화하거나, 이름을 눌러 문자·보호자 전화를 씁니다.'),
+  h('li',{},'다음 장소에서 다시 확인할 때는 [새로 시작]을 누릅니다. 앞의 기록은 출석현황에 남습니다.')),
+  h('a',{class:'b block',style:'margin-top:10px',href:'guide.html'},'그림으로 된 사용안내 보기'),
+  h('p',{class:'muted',style:'margin-top:8px'},'기록은 이 휴대폰에만 있어 다른 휴대폰과 자동으로 맞춰지지 않습니다. 휴대폰을 바꾸거나 인터넷 기록을 지우기 전에는 [백업 파일 받기]를 해 주세요.'))}
+function drawSet(){
+  const a=sortSt(active());
+  const cls=h('input',{value:S.className,maxlength:20,placeholder:'예: 2학년 6반',onchange(){S.className=cls.value.trim();save();draw()}});
+  const file=h('input',{type:'file',accept:'.json,application/json',onchange:restore});
+  return[kakaoNote(),h('div',{class:'note'},h('label',{},'반 이름',cls),h('div',{class:'stack'},
+      h('button',{class:'b p block',onclick:askImport},a.length?'명단 새로 넣기':'명단 넣기'),
+      h('div',{class:'two'},h('a',{class:'b',href:'명단양식.xlsx',download:'명단양식.xlsx'},'엑셀 양식 받기'),h('button',{class:'b',onclick:()=>editStudent()},'한 명 추가')),a.length?h('button',{class:'b block',onclick:sendLink},'휴대폰으로 보낼 링크 만들기'):'')),
+    a.length?h('h2',{},'명단',h('span',{},a.length+'명')):null,
+    a.length?h('div',{class:'list'},a.map(s=>h('div',{class:'row'},h('button',{class:'who',onclick:()=>editStudent(s)},h('b',{},s.name),h('span',{},[s.no,s.phone||'연락처 없음'].filter(Boolean).join(' · '))),h('button',{class:'b',onclick:()=>editStudent(s),'aria-label':s.name+' 고치기'},'고치기')))):null,
+    h('h2',{},'백업'),h('div',{class:'note'},h('p',{},'명단과 기록을 파일로 저장해 두거나 다른 휴대폰으로 옮길 때 씁니다. 학생 연락처가 들어 있으니 파일을 조심해서 다뤄 주세요.'),
+      h('button',{class:'b block',onclick:()=>download(`출석확인_백업_${ymd(Date.now())}.json`,JSON.stringify(S),'application/json')},'백업 파일 받기'),
+      h('label',{style:'margin:14px 0 0'},'백업 파일 불러오기',file)),
+    helpBox(),
+    h('button',{class:'b a block',onclick(){if(confirm('이 휴대폰에 저장된 명단과 출석 기록을 모두 지울까요? 되돌릴 수 없습니다.')){S=blank();localStorage.removeItem(SEEN);save();draw();scrollTo(0,0)}}},'명단과 기록 모두 지우기')];
+}
+async function restore(e){
+  try{
+    const d=JSON.parse(await e.target.files[0].text());
+    if(!valid(d))throw 0;
+    if((S.students.length||S.sessions.length)&&!confirm('지금 있는 명단과 기록을 백업 파일 내용으로 바꿀까요?')){e.target.value='';return}
+    S=d;save();draw();toast('백업 파일을 불러왔습니다.');
+  }catch(x){e.target.value='';alert('이 앱에서 받은 백업 파일이 아닙니다.')}
+}
+function editStudent(s){
+  const f={no:h('input',{value:s?s.no:'',maxlength:12,inputmode:'numeric'}),name:h('input',{value:s?s.name:'',maxlength:30,required:true}),
+    phone:h('input',{value:s?s.phone:'',type:'tel',maxlength:20}),parent:h('input',{value:s?s.parent:'',type:'tel',maxlength:20})};
+  open(s?'학생 정보 고치기':'학생 추가',h('form',{onsubmit(e){
+    e.preventDefault();const v={no:f.no.value.trim(),name:f.name.value.trim(),phone:tel(f.phone.value),parent:tel(f.parent.value)};
+    if(!v.name)return;
+    if(s)Object.assign(s,v);
+    else{const n={id:uid(),...v};S.students.push(n);if(cur())cur().ids.push(n.id);else newSession('출석확인')}
+    save();shut();draw();toast(v.name+' 저장했습니다.');
+  }},h('label',{},'학번',f.no),h('label',{},'이름',f.name),h('label',{},'학생 연락처',f.phone),h('label',{},'보호자 연락처',f.parent),h('button',{class:'b p block'},'저장')),
+  s?h('button',{class:'b a block',style:'margin-top:8px',onclick(){
+    if(!confirm(s.name+' 학생을 명단에서 뺄까요? 지난 출석 기록은 남습니다.'))return;
+    s.gone=true;const c=cur();if(c&&!c.marks[s.id])c.ids=c.ids.filter(x=>x!==s.id);purge();save();shut();draw()}},'명단에서 빼기'):null);
+}
+
+/* ───────── 명단 읽기 ───────── */
+function tel(v){
+  v=String(v==null?'':v).trim();let d=v.replace(/\D/g,'');
+  if(!d)return'';
+  if(/^10\d{8}$/.test(d))d='0'+d;            // 엑셀에서 맨 앞 0이 빠진 번호
+  if(/^8210\d{8}$/.test(d))d='0'+d.slice(2);
+  if(/^01\d{9}$/.test(d))return d.replace(/(\d{3})(\d{4})(\d{4})/,'$1-$2-$3');
+  if(/^01\d{8}$/.test(d))return d.replace(/(\d{3})(\d{3})(\d{4})/,'$1-$2-$3');
+  return v;
+}
+const isTel=v=>/^(0?1[016789]\d{7,8}|8210\d{8})$/.test(String(v).replace(/\D/g,''))&&!/[가-힣]/.test(v);
+function parseRows(rows){
+  rows=rows.map(r=>Array.from(r,c=>String(c==null?'':c).trim())).filter(r=>r.some(Boolean));
+  const col={};let start=0;
+  const hi=rows.slice(0,15).findIndex(r=>r.some(c=>/^(학생)?\s*(이름|성명)$/.test(c)));
+  if(hi>=0){
+    start=hi+1;
+    rows[hi].forEach((c,i)=>{
+      c=c.replace(/\s/g,'');
+      const contact=/연락처|전화|휴대|핸드폰|폰번호/.test(c);
+      const set=k=>{if(col[k]==null)col[k]=i};
+      if(/^(학생)?(이름|성명)$/.test(c))set('name');
+      else if(/보호자|학부모|^부|^모|어머니|아버지/.test(c)){if(contact||/^(부|모|어머니|아버지)$/.test(c))set('parent')}
+      else if(contact)set('phone');
+      else if(/학번/.test(c))set('no');
+      else if(/^(번호|번)$/.test(c))set('num');
+      else if(/^학년$/.test(c))set('grade');
+      else if(/^(반|학급)$/.test(c))set('ban');
+    });
+  }else{
+    const width=Math.max(0,...rows.map(r=>r.length)),share=(i,t)=>rows.filter(r=>t(r[i]||'')).length/rows.length;
+    for(let i=0;i<width;i++){
+      if(share(i,isTel)>=.3){if(col.phone==null)col.phone=i;else if(col.parent==null)col.parent=i}
+      else if(col.name==null&&share(i,v=>/^[가-힣]{2,5}[A-Za-z]?$/.test(v)||/^[A-Za-z][A-Za-z .]+$/.test(v))>=.6)col.name=i;
+      else if(col.no==null&&share(i,v=>/^\d{1,6}$/.test(v))>=.6)col.no=i;
+    }
+  }
+  if(col.name==null)return[];
+  const g=(r,k)=>col[k]==null?'':r[col[k]]||'';
+  return rows.slice(start).map(r=>{
+    let no=g(r,'no').replace(/\.0$/,'');
+    if(!no&&g(r,'num')){const n=g(r,'num').replace(/\D/g,''),a=g(r,'grade').replace(/\D/g,''),b=g(r,'ban').replace(/\D/g,'');no=a&&b?a+b+n.padStart(2,'0'):n}
+    return{no,name:g(r,'name'),phone:tel(g(r,'phone')),parent:tel(g(r,'parent'))};
+  }).filter(s=>s.name&&s.name.length<=30&&!/^(이름|성명|합계|계)$/.test(s.name));
+}
+function parseText(t){
+  const sep=t.includes('\t')?'\t':t.includes(',')?',':null;
+  if(!sep)return t.split(/\r?\n/).map(l=>l.trim().split(/\s+/));
+  const rows=[[]];let c='',q=false;
+  for(let i=0;i<t.length;i++){const x=t[i];
+    if(q){if(x==='"'){if(t[i+1]==='"'){c+='"';i++}else q=false}else c+=x}
+    else if(x==='"'&&!c)q=true;
+    else if(x===sep){rows.at(-1).push(c);c=''}
+    else if(x==='\n'){rows.at(-1).push(c);c='';rows.push([])}
+    else if(x!=='\r')c+=x}
+  rows.at(-1).push(c);return rows;
+}
+async function readXlsx(buf){
+  const dv=new DataView(buf),u8=new Uint8Array(buf);let e=buf.byteLength-22;
+  while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('zip');
+  const files={};let p=dv.getUint32(e+16,true);
+  for(let i=0,n=dv.getUint16(e+10,true);i<n;i++){
+    const nl=dv.getUint16(p+28,true);
+    files[new TextDecoder().decode(u8.subarray(p+46,p+46+nl))]={m:dv.getUint16(p+10,true),cs:dv.getUint32(p+20,true),o:dv.getUint32(p+42,true)};
+    p+=46+nl+dv.getUint16(p+30,true)+dv.getUint16(p+32,true);
+  }
+  const xml=async name=>{
+    const f=files[name];if(!f)return null;
+    const s=f.o+30+dv.getUint16(f.o+26,true)+dv.getUint16(f.o+28,true),raw=u8.subarray(s,s+f.cs);
+    const txt=f.m===0?new TextDecoder().decode(raw):await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).text();
+    return new DOMParser().parseFromString(txt,'application/xml');
+  };
+  const all=(n,t)=>n?[...n.getElementsByTagNameNS('*',t)]:[];
+  const text=n=>all(n,'t').filter(t=>t.parentNode.localName!=='rPh').map(t=>t.textContent).join('');
+  const strs=all(await xml('xl/sharedStrings.xml'),'si').map(text);
+  const rels={};all(await xml('xl/_rels/workbook.xml.rels'),'Relationship').forEach(r=>rels[r.getAttribute('Id')]=r.getAttribute('Target'));
+  const first=all(await xml('xl/workbook.xml'),'sheet')[0];
+  const target=rels[first.getAttributeNS('http://schemas.openxmlformats.org/officeDocument/2006/relationships','id')]||'worksheets/sheet1.xml';
+  const sheet=await xml(target.startsWith('/')?target.slice(1):'xl/'+target);
+  return all(sheet,'row').map(r=>{const out=[];all(r,'c').forEach((c,i)=>{
+    const ref=(c.getAttribute('r')||'').replace(/\d/g,'');
+    const x=ref?[...ref].reduce((a,ch)=>a*26+ch.charCodeAt(0)-64,0)-1:i,t=c.getAttribute('t'),v=all(c,'v')[0];
+    out[x]=t==='s'?strs[+v.textContent]:t==='inlineStr'?text(c):v?v.textContent:'';
+  });return out});
+}
+async function readFile(f){
+  const buf=await f.arrayBuffer(),b=new Uint8Array(buf);
+  if(b[0]===0x50&&b[1]===0x4b){
+    if(typeof DecompressionStream==='undefined')throw Error('휴대폰 브라우저가 오래되어 엑셀 파일을 읽지 못합니다. 표를 복사해 붙여넣어 주세요.');
+    try{return await readXlsx(buf)}catch(e){throw Error('이 파일을 읽지 못했습니다. 표를 복사해 붙여넣어 주세요.')}
+  }
+  if(b[0]===0xd0&&b[1]===0xcf)throw Error('옛 엑셀(.xls)이나 암호가 걸린 파일, 한글 파일은 읽을 수 없습니다. 엑셀에서 .xlsx로 저장하거나 표를 복사해 붙여넣어 주세요.');
+  let t;try{t=new TextDecoder('utf-8',{fatal:true}).decode(buf)}catch(e){t=new TextDecoder('euc-kr').decode(buf)}
+  return parseText(t.replace(/^\ufeff/,''));
+}
+function askImport(){
+  const cls=h('input',{value:S.className,maxlength:20,placeholder:'예: 2학년 6반'}),out=h('div',{'aria-live':'polite'});
+  const show=rows=>{
+    const list=parseRows(rows);
+    if(!list.length){out.replaceChildren(h('p',{class:'err'},"학생을 찾지 못했습니다. 첫 줄에 '학번, 이름, 학생 연락처, 보호자 연락처' 제목이 있는지 확인해 주세요."));return}
+    const nos=list.map(s=>s.no).filter(Boolean),dup=[...new Set(nos.filter((n,i)=>nos.indexOf(n)!==i))],noTel=list.filter(s=>!s.phone).length;
+    out.replaceChildren(h('p',{},h('b',{},list.length+'명을 찾았습니다.')),
+      dup.length?h('p',{class:'err'},'같은 학번이 있습니다: '+dup.join(', ')):'',
+      noTel?h('p',{class:'muted'},`학생 연락처가 없는 학생이 ${noTel}명 있습니다. 넣은 뒤에도 고칠 수 있습니다.`):'',
+      h('div',{class:'scroll',style:'max-height:210px;overflow:auto'},h('table',{},h('tr',{},['학번','이름','학생','보호자'].map(x=>h('th',{},x))),list.map(s=>h('tr',{},[s.no,s.name,s.phone,s.parent].map(x=>h('td',{},x)))))),
+      h('button',{class:'b p block',onclick(){
+        if(active().length&&!confirm('지금 명단을 새 명단으로 바꿀까요? 지난 출석 기록은 남습니다.'))return;
+        S.className=cls.value.trim();applyRoster(list)}},'이 명단으로 시작'));
+    out.scrollIntoView({block:'nearest'});
+  };
+  const file=h('input',{type:'file',accept:'.xlsx,.csv,.txt',async onchange(){
+    if(!file.files[0])return;
+    try{show(await readFile(file.files[0]))}catch(e){out.replaceChildren(h('p',{class:'err'},e.message))}}});
+  const ta=h('textarea',{placeholder:'2601\t김하늘\t010-0000-0001\t010-0000-0002'});
+  open('명단 넣기',h('label',{},'반 이름',cls),h('label',{},'방법 1. 명단 엑셀 파일 고르기',file),
+    h('label',{},'방법 2. 표를 복사해 붙여넣기',ta),h('button',{class:'b block',style:'margin-bottom:12px',onclick:()=>show(parseText(ta.value.trim()))},'붙여넣은 명단 확인'),out);
+}
+function applyRoster(list){
+  const old=active(),keep=new Set();
+  const ids=list.map(n=>{
+    const o=old.find(s=>!keep.has(s.id)&&s.no===n.no&&s.name===n.name);
+    if(o){keep.add(o.id);Object.assign(o,n);return o.id}
+    const s={id:uid(),...n};S.students.push(s);return s.id;
+  });
+  old.forEach(s=>{if(!keep.has(s.id))s.gone=true});
+  const c=cur();
+  if(c&&!Object.keys(c.marks).length)c.ids=ids;   // 아직 아무도 확인하지 않았으면 그대로 사용
+  else newSession('출석확인');
+  purge();
+  if(!save())return;
+  if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+  tab='check';shut();draw();scrollTo(0,0);toast(list.length+'명을 넣었습니다.');
+}
+function sample(){
+  S.className='연습 반';
+  applyRoster(['강나라','공은하','김하늘','김바다','남소리','도우주','박새벽','백마루','서가람','송이슬','안노을','윤슬기'].map((name,i)=>({no:String(2601+i),name,phone:'010-0000-'+String(i+1).padStart(4,'0'),parent:''})));
+}
+addEventListener('storage',e=>{if(e.key===KEY){try{const d=JSON.parse(e.newValue);if(valid(d)){S=d;draw()}}catch(x){}}});
+if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
+draw();checkLink();
+</script>
+</body>
+</html>
