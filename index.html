@@ -332,7 +332,7 @@ function helpBox(){return h('div',{class:'note'},h('p',{},h('b',{},'사용 방�
   h('li',{},'미확인 학생은 전화 버튼으로 바로 전화하거나, 이름을 눌러 문자·보호자 전화를 씁니다.'),
   h('li',{},'다음 장소에서 다시 확인할 때는 [새로 시작]을 누릅니다. 앞의 기록은 출석현황에 남습니다.')),
   h('a',{class:'b block',style:'margin-top:10px',href:'guide.html'},'그림으로 된 사용안내 보기'),
-  h('p',{class:'muted',style:'margin-top:8px'},'기록은 이 휴대폰에만 있어 다른 휴대폰과 자동으로 맞춰지지 않습니다. 휴대폰을 바꾸거나 인터넷 기록을 지우기 전에는 [백업 파일 받기]를 해 주세요.'))}
+  h('p',{class:'muted',style:'margin-top:8px'},'기록은 이 휴대폰에만 있어 다른 휴대폰과 자동으로 맞춰지지 않습니다. 휴대폰을 바꾸거나 인터넷 기록을 지우기 전에는 [백업 파일 받기]를 해 주세요. 앱이 열린 횟수는 익명으로 세며, 명단은 보내지 않습니다.'))}
 function drawSet(){
   const a=sortSt(active());
   const cls=h('input',{value:S.className,maxlength:20,placeholder:'예: 2학년 6반',onchange(){S.className=cls.value.trim();save();draw()}});
@@ -511,7 +511,16 @@ function sample(){
 }
 addEventListener('storage',e=>{if(e.key===KEY){try{const d=JSON.parse(e.newValue);if(valid(d)){S=d;draw()}}catch(x){}}});
 if('serviceWorker'in navigator&&isSecureContext)navigator.serviceWorker.register('sw.js').catch(()=>{});
-draw();checkLink();
+/* 방문 수 세기(GoatCounter). 정해진 이름과 화면 너비만 보낸다. 명단·주소의 # 뒤 내용은 보내지 않는다. */
+function visitUrl(){
+  const icon=standalone();
+  return 'https://chulgyeol-guide.goatcounter.com/count?'+new URLSearchParams({p:icon?'/attendance/icon':'/attendance/',t:icon?'홈 화면 아이콘으로 열기':'주소로 열기',s:screen.width,rnd:Math.random().toString(36).slice(2,8)});
+}
+function countVisit(){
+  if(location.hostname!=='chulgyeol-guide.github.io'||navigator.webdriver)return;
+  const i=new Image();i.referrerPolicy='no-referrer';i.src=visitUrl();
+}
+draw();checkLink();countVisit();
 </script>
 </body>
 </html>
