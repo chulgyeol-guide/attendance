@@ -17,12 +17,12 @@ else document.write('<link rel="manifest" href="manifest.webmanifest">');
 :root{
   color-scheme:light;
   --ground:#f3f6f4; --card:#fff; --ink:#15201b; --sub:#56645d; --line:#d9e0dc;
-  --green:#0b5f47; --green-soft:#e1f0ea; --red:#a92f25; --red-soft:#fae7e4; --amber:#7d5200; --amber-soft:#fcf0d6;
+  --green:#0b5f47; --green-soft:#e1f0ea; --red:#a92f25; --red-soft:#fae7e4; --amber:#7d5200; --amber-soft:#fcf0d6; --z:1;
 }
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--ground);color:var(--ink);font:16px/1.5 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+body{margin:0;background:var(--ground);color:var(--ink);font:calc(16px*var(--z))/1.5 "Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;word-break:keep-all;overflow-wrap:anywhere}
 button,input,textarea{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 :focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
@@ -30,28 +30,28 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 header{position:sticky;top:0;z-index:5;background:var(--green);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 16px 12px}
 .top{display:flex;align-items:center;gap:10px}
 .top>div{flex:1;min-width:0}
-.cls{font-size:14px;opacity:.9}
-h1{font-size:20px;line-height:1.3;margin:0}
+.cls{font-size:calc(14px*var(--z));opacity:.9}
+h1{font-size:calc(20px*var(--z));line-height:1.3;margin:0}
 header button{background:#fff;color:var(--green);border:0;border-radius:10px;min-height:44px;padding:0 14px;font-weight:700;white-space:nowrap}
 .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
-.counts div{background:rgba(255,255,255,.14);border-radius:10px;padding:6px 10px;display:flex;justify-content:space-between;align-items:baseline;font-size:14px}
-.counts b{font-size:22px;font-variant-numeric:tabular-nums}
+.counts div{background:rgba(255,255,255,.14);border-radius:10px;padding:6px 10px;display:flex;justify-content:space-between;align-items:baseline;font-size:calc(14px*var(--z))}
+.counts b{font-size:calc(22px*var(--z));font-variant-numeric:tabular-nums}
 main{padding:12px 12px calc(150px + env(safe-area-inset-bottom))}
-h2{font-size:16px;margin:18px 4px 8px;display:flex;gap:8px;align-items:center}
-h2 span{background:#dfe6e2;border-radius:20px;padding:1px 10px;font-size:14px;font-variant-numeric:tabular-nums}
+h2{font-size:calc(16px*var(--z));margin:18px 4px 8px;display:flex;gap:8px;align-items:center}
+h2 span{background:#dfe6e2;border-radius:20px;padding:1px 10px;font-size:calc(14px*var(--z));font-variant-numeric:tabular-nums}
 .list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
 .row{display:flex;align-items:center;gap:8px;padding:8px 8px 8px 0;border-top:1px solid var(--line);min-height:64px}
 .row:first-child{border-top:0}
 .who{flex:1;min-width:0;text-align:left;background:none;border:0;padding:6px 0 6px 14px;min-height:48px}
-.who b{display:block;font-size:18px;line-height:1.3}
-.who span{font-size:14px;color:var(--sub);font-variant-numeric:tabular-nums}
+.who b{display:block;font-size:calc(18px*var(--z));line-height:1.3}
+.who span{font-size:calc(14px*var(--z));color:var(--sub);font-variant-numeric:tabular-nums}
 .b{border:1px solid var(--line);background:#fff;border-radius:10px;min-height:48px;padding:0 14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;color:var(--ink);white-space:nowrap}
 .b.p{background:var(--green);border-color:var(--green);color:#fff}
 .b.a{color:var(--red);border-color:#dfb3ad}
 .b.icon{padding:0;width:48px;flex:none}
 .b.block{width:100%}
 .b svg{width:22px;height:22px;fill:currentColor}
-.tag{font-size:14px;font-weight:700;border-radius:8px;padding:3px 10px;white-space:nowrap}
+.tag{font-size:calc(14px*var(--z));font-weight:700;border-radius:8px;padding:3px 10px;white-space:nowrap}
 .tag.P{background:var(--green-soft);color:var(--green)} .tag.A{background:var(--red-soft);color:var(--red)} .tag.N{background:var(--amber-soft);color:var(--amber)}
 .note{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:12px}
 .note p{margin:0 0 10px}.note p:last-child{margin:0}
@@ -61,7 +61,7 @@ h2 span{background:#dfe6e2;border-radius:20px;padding:1px 10px;font-size:14px;fo
 .sess{display:block;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 14px}
 .sess:first-child{border-top:0}
 .sess .t{display:flex;justify-content:space-between;gap:8px}
-.sess small{color:var(--sub);font-size:14px;display:block}
+.sess small{color:var(--sub);font-size:calc(14px*var(--z));display:block}
 nav{position:fixed;left:0;right:0;bottom:0;z-index:6;background:#fff;border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 nav .wrap{display:grid;grid-template-columns:repeat(3,1fr)}
 nav button{background:none;border:0;border-top:3px solid transparent;min-height:56px;font-weight:700;color:var(--sub)}
@@ -71,19 +71,48 @@ nav button[aria-current=page]{color:var(--green);border-top-color:var(--green)}
 dialog{border:0;border-radius:18px 18px 0 0;padding:18px 16px calc(18px + env(safe-area-inset-bottom));width:100%;max-width:640px;margin:auto auto 0;max-height:90dvh;overflow:auto;color:var(--ink)}
 dialog::backdrop{background:rgba(10,20,15,.5)}
 .dh{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
-.dh h3{margin:0;font-size:20px}
-label{display:block;font-size:14px;font-weight:700;margin-bottom:10px}
-input,textarea{display:block;width:100%;border:1px solid #aab7b0;border-radius:10px;padding:11px 12px;margin-top:4px;background:#fff;font-weight:400;font-size:16px}
+.dh h3{margin:0;font-size:calc(20px*var(--z))}
+label{display:block;font-size:calc(14px*var(--z));font-weight:700;margin-bottom:10px}
+input,textarea{display:block;width:100%;border:1px solid #aab7b0;border-radius:10px;padding:11px 12px;margin-top:4px;background:#fff;font-weight:400;font-size:max(16px,calc(16px*var(--z)))}
 textarea{min-height:130px}
 input[type=file]{padding:10px}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .err{color:var(--red);font-weight:700}
 ol{padding-left:22px;margin:0}li{margin-bottom:6px}
-.muted{color:var(--sub);font-size:14px}
+.muted{color:var(--sub);font-size:calc(14px*var(--z))}
 .scroll{overflow-x:auto;margin-bottom:12px}
-table{border-collapse:collapse;width:100%;font-size:14px;white-space:nowrap}
+table{border-collapse:collapse;width:100%;font-size:calc(14px*var(--z));white-space:nowrap}
 th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
 @media (prefers-reduced-motion:no-preference){dialog[open]{animation:up .16s ease-out}@keyframes up{from{transform:translateY(24px);opacity:.5}}}
+/* 글자 크기 단계: 1·2는 줄을 낮추고 학번을 이름 옆에 붙여 더 많은 학생이 보이게 한다 */
+[data-size="1"]{--z:.82}[data-size="2"]{--z:.92}[data-size="4"]{--z:1.14}[data-size="5"]{--z:1.28}
+.row .b:not(.icon){padding:0 12px}
+:is([data-size="1"],[data-size="2"]) :is(.who b,.who span){display:inline}
+:is([data-size="1"],[data-size="2"]) .who span{margin-left:7px}
+:is([data-size="1"],[data-size="2"]) header{padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:7px}
+:is([data-size="1"],[data-size="2"]) .counts{margin-top:6px}
+:is([data-size="1"],[data-size="2"]) .counts div{padding:1px 10px}
+:is([data-size="1"],[data-size="2"]) h2{margin:8px 4px 5px}
+:is([data-size="1"],[data-size="2"]) main{padding-top:4px}
+:is([data-size="1"],[data-size="2"]) nav button{min-height:48px}
+[data-size="1"] .row{min-height:42px;padding:2px 6px 2px 0}[data-size="2"] .row{min-height:49px;padding:3px 7px 3px 0}
+[data-size="1"] .row .b,[data-size="1"] .who,[data-size="1"] header button{min-height:38px}
+[data-size="2"] .row .b,[data-size="2"] .who,[data-size="2"] header button{min-height:42px}
+:is([data-size="1"],[data-size="2"]) .who{padding-top:0;padding-bottom:0}
+[data-size="1"] .b.icon{width:40px}[data-size="2"] .b.icon{width:44px}
+[data-size="4"] .row{min-height:72px}[data-size="5"] .row{min-height:80px}
+:is([data-size="4"],[data-size="5"]) .row{gap:6px}
+:is([data-size="4"],[data-size="5"]) .row .b:not(.icon){padding:0 9px}
+:is([data-size="4"],[data-size="5"]) .who{padding-left:10px}
+.who{padding-top:1px;padding-bottom:1px}
+.cls{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header button{padding:0 11px}.top{gap:7px}
+:is([data-size="4"],[data-size="5"]) header{--z:1.06}
+.stack{grid-template-columns:minmax(0,1fr)}.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.stack .b,.two .b{white-space:normal;padding:4px 8px}
+dialog.see::backdrop{background:rgba(10,20,15,.12)}dialog.see{box-shadow:0 -4px 24px rgba(0,0,0,.25)}
+.sizer{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;align-items:center;text-align:center;font-size:18px}
+.sizer .b{min-height:56px;font-size:18px}.b:disabled{opacity:.35}
 </style>
 </head>
 <body>
@@ -142,6 +171,29 @@ function newSession(name){
 }
 function purge(){const used=new Set(S.sessions.flatMap(s=>s.ids));S.students=S.students.filter(s=>!s.gone||used.has(s.id))}
 
+/* ───────── 글자 크기 (명단과 따로 저장) ───────── */
+const SIZE='field-attendance-size',SIZES=['','아주 작게','작게','보통','크게','아주 크게'];
+let size=3;
+try{const n=+localStorage.getItem(SIZE);if(SIZES[n])size=n}catch(e){}
+document.documentElement.dataset.size=size;
+function fits(){
+  const r=tab==='check'&&document.querySelector('#main .row');if(!r)return'';
+  const n=Math.floor((document.querySelector('nav').getBoundingClientRect().top-r.getBoundingClientRect().top-scrollY)/r.offsetHeight);
+  return n>0?`첫 화면에 학생이 약 ${n}명 보입니다.`:'';
+}
+function askSize(){
+  const name=h('b',{role:'status'}),info=h('p',{class:'muted',style:'min-height:1.5em'});
+  const minus=h('button',{class:'b',onclick:()=>set(size-1)},'작게'),plus=h('button',{class:'b',onclick:()=>set(size+1)},'크게');
+  function set(n){
+    if(!SIZES[n])return;
+    size=n;document.documentElement.dataset.size=n;
+    try{localStorage.setItem(SIZE,n)}catch(e){}
+    name.textContent=SIZES[n];minus.disabled=n===1;plus.disabled=n===5;info.textContent=fits();
+  }
+  scrollTo(0,0);open('글자 크기',info,h('div',{class:'sizer'},minus,name,plus));$('#dlg').className='see';set(size);
+}
+const sizeButton=()=>h('button',{'aria-label':'글자 크기 바꾸기',onclick:askSize},'글자');
+
 /* ───────── 알림·창 ───────── */
 let toastT;
 function toast(msg,undo){
@@ -150,7 +202,7 @@ function toast(msg,undo){
   t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,undo?5000:3000);
 }
 function open(title,...body){
-  const d=$('#dlg');
+  const d=$('#dlg');d.className='';
   d.replaceChildren(h('div',{class:'dh'},h('h3',{id:'dlgTitle'},title),h('button',{class:'b',onclick:shut},'닫기')),...body.filter(Boolean));
   if(!d.open)d.showModal();d.scrollTop=0;
 }
@@ -167,10 +219,10 @@ function draw(){
   const ss=cur(),n=active().length,H=$('#head');
   if(tab==='check'&&ss&&n){
     const c=count(ss);
-    H.replaceChildren(h('div',{class:'top'},h('div',{},h('div',{class:'cls'},[S.className,ymd(ss.at),hm(ss.at)].filter(Boolean).join(' · ')),h('h1',{},ss.name)),
+    H.replaceChildren(h('div',{class:'top'},h('div',{},h('div',{class:'cls'},[S.className,ymd(ss.at).slice(5).replace('-','/')+' '+hm(ss.at)].filter(Boolean).join(' · ')),h('h1',{},ss.name)),sizeButton(),
       h('button',{onclick:askNew},'새로 시작')),
       h('div',{class:'counts'},['N','P','A'].map(k=>h('div',{},LABEL[k],h('b',{},String(c[k]))))));
-  }else H.replaceChildren(h('div',{class:'cls'},S.className||'외부활동 출석확인'),h('h1',{},{check:'출석확인',log:'출석현황',set:'명단·설정'}[tab]));
+  }else H.replaceChildren(h('div',{class:'top'},h('div',{},h('div',{class:'cls'},S.className||'외부활동 출석확인'),h('h1',{},{check:'출석확인',log:'출석현황',set:'명단·설정'}[tab])),sizeButton()));
   $('#main').replaceChildren(...({check:drawCheck,log:drawLog,set:drawSet}[tab]()).filter(Boolean));
 }
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;$('#toast').hidden=true;draw();scrollTo(0,0)});
@@ -331,6 +383,7 @@ function helpBox(){return h('div',{class:'note'},h('p',{},h('b',{},'사용 방�
   h('li',{},'크롬 메뉴(⋮)에서 [홈 화면에 추가]를 누릅니다. 아이폰은 사파리 공유 버튼에서 먼저 추가하고, 새 아이콘으로 열어 명단을 넣습니다.'),
   h('li',{},'온 학생은 [출석], 안 오는 학생은 [결석]을 누릅니다. 미확인에 남은 학생이 아직 안 온 학생입니다.'),
   h('li',{},'미확인 학생은 전화 버튼으로 바로 전화하거나, 이름을 눌러 문자·보호자 전화를 씁니다.'),
+  h('li',{},'글자가 크거나 작으면 맨 위의 [글자]를 눌러 조절합니다. 작게 하면 한 화면에 학생이 더 많이 보입니다.'),
   h('li',{},'다음 장소에서 다시 확인할 때는 [새로 시작]을 누릅니다. 앞의 기록은 출석현황에 남습니다.')),
   h('a',{class:'b block',style:'margin-top:10px',href:'guide.html'},'그림으로 된 사용안내 보기'),
   h('p',{class:'muted',style:'margin-top:8px'},'기록은 이 휴대폰에만 있어 다른 휴대폰과 자동으로 맞춰지지 않습니다. 크롬에서 쿠키나 사이트 데이터를 지우면 명단도 지워지니 [백업 파일 저장하기]를 꼭 해 두세요. 앱이 열린 횟수는 익명으로 세며, 명단은 보내지 않습니다.'))}
